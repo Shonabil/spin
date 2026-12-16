@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Spin Grup Mahasiswa</title>
+<title>Spin Pembagian Grup</title>
 <style>
   :root {
     --gold-1: #ffe9a8;
@@ -485,7 +485,7 @@
 </head>
 <body>
   <div class="controls">
-    <input id="teamInput" placeholder="Tambah tim lalu tekan Enter (mis. Tim 1)" />
+    <input id="teamInput" placeholder="Tambah tim lalu tekan Enter (mis. Nama Tim)" />
     <button class="btn btn-secondary" id="addBtn">+ Tambah Tim</button>
     <button class="btn btn-secondary" id="resetBtn">&#8635; Reset Semua</button>
     <button class="btn btn-secondary" id="openPanelBtn" title="Tampilkan/sembunyikan daftar tim">&#9776; Daftar Tim</button>
@@ -519,7 +519,7 @@
 
       <div class="groups" id="groups"></div>
     </div>
-    <p class="note">Pasangan <b>A / B</b> dari lembaga yang sama otomatis dipisah ke grup berbeda.</p>
+    <p class="note">Total <b>6 tim</b> dibagi ke <b>2 grup</b> (masing-masing 3 tim).</p>
   </div>
 
   <div class="modal-overlay" id="modalOverlay">
@@ -541,15 +541,15 @@ const modalGroupBadge = document.getElementById('modalGroupBadge');
 const modalTitle = document.getElementById('modalTitle');
 const modalDesc = document.getElementById('modalDesc');
 
-const MAX_TEAMS = 16;
-const TEAMS_PER_GROUP = 8;
+const MAX_TEAMS = 6;
+const GROUP_SIZES = [3, 3]; // total 6
 const GROUP_LABELS = ['A', 'B'];
 const GROUP_COLORS = ['#e0a800', '#3b7fc4'];
 const GROUP_TEXT = ['#0a1730', '#ffffff'];
 
 let teams = [];
 let groups = GROUP_LABELS.map(() => []);
-let nextPref = 0; // grup giliran berikutnya (selang-seling: A, B, A, B, ...)
+let nextPref = 0; // grup giliran berikutnya (selang-seling: A, B, C, D, ...)
 let currentRotation = 0;
 let spinning = false;
 
@@ -663,7 +663,7 @@ function buildGroupsUI() {
     div.innerHTML = `
       <h3>
         <span class="gtitle"><span class="dot"></span>Grup ${GROUP_LABELS[i]}</span>
-        <span class="badge" data-count="${i}">0/${TEAMS_PER_GROUP}</span>
+        <span class="badge" data-count="${i}">0/${capacity(i)}</span>
       </h3>
       <ul data-group="${i}"></ul>`;
     container.appendChild(div);
@@ -706,7 +706,7 @@ function updateGroups() {
       ul.innerHTML = `<li class="empty">Belum ada tim di grup ini</li>`;
     }
     const badge = document.querySelector(`[data-count="${i}"]`);
-    if (badge) badge.textContent = `${g.length}/${TEAMS_PER_GROUP}`;
+    if (badge) badge.textContent = `${g.length}/${capacity(i)}`;
   });
   if (teams.length === 0) {
     spinBtn.textContent = 'SELESAI';
@@ -719,12 +719,10 @@ function updateGroups() {
   drawWheel();
 }
 
+// Tim dengan nama mirip (A/B) yang tidak boleh satu grup
 const SIBLING_SETS = [
-  ['unibaa', 'unibab'],
-  ['poltekbaa', 'poltekbab'],
-  ['muliaa', 'muliab'],
-  ['ukmitka', 'ukmitkb'],
-  ['sttmigasa', 'sttmigasb'],
+  ['ms22a', 'ms22b'],
+  ['atgva', 'atgvb'],
 ];
 
 function norm(name) {
@@ -736,7 +734,8 @@ function isSibling(name, other) {
   return SIBLING_SETS.some(set => set.includes(a) && set.includes(b));
 }
 
-function isOpen(i) { return groups[i].length < TEAMS_PER_GROUP; }
+function capacity(i) { return GROUP_SIZES[i] ?? GROUP_SIZES[GROUP_SIZES.length - 1]; }
+function isOpen(i) { return groups[i].length < capacity(i); }
 
 function fits(i, name) {
   return isOpen(i) && !groups[i].some(t => isSibling(name, t));
@@ -861,10 +860,12 @@ teamInput.addEventListener('keydown', e => {
 });
 
 const DEFAULT_TEAMS = [
-  'Uniba A', 'Uniba B', 'Poltekba A', 'Poltekba B',
-  'Mulia A', 'Mulia B', 'PIP Bpp', 'STAI Balikpapan',
-  'UKM ITK A', 'stt migas A', 'stt migas B', 'STIE Balikpapan',
-  'Teknik Logistic ITK', 'Sistem Informasi ITK', 'HMJ RE Poltekba', 'UKM ITK B'
+  'FSC (BPN)',
+  'Futsal Family (BPN)',
+  'Putra Kilat (BPN)',
+  'BIDOM (BPN)',
+  'SSB Pasir Putih (BPN)',
+  'ATAGV FA (BPN)'
 ];
 
 function resetAll() {
@@ -881,7 +882,7 @@ function resetAll() {
 document.getElementById('resetBtn').addEventListener('click', resetAll);
 spinBtn.addEventListener('click', pickWinner);
 
-// init with teams
+// init with teams in list
 buildGroupsUI();
 teams.push(...DEFAULT_TEAMS.slice(0, MAX_TEAMS));
 updateGroups();
