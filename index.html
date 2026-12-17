@@ -719,11 +719,10 @@ function updateGroups() {
   drawWheel();
 }
 
-// Tim dengan nama mirip (A/B) yang tidak boleh satu grup
+// Tim yang tidak boleh satu grup
 const SIBLING_SETS = [
-  ['ms22a', 'ms22b'],
-  ['atgva', 'atgvb'],
-  ['fscbpn', 'futsalfamilybpn'],
+  ['familyfutsal', 'fsc'],
+  ['atagv', 'afa'],
 ];
 
 function norm(name) {
@@ -861,12 +860,12 @@ teamInput.addEventListener('keydown', e => {
 });
 
 const DEFAULT_TEAMS = [
-  'FSC (BPN)',
-  'Futsal Family (BPN)',
-  'Putra Kilat (BPN)',
-  'BIDOM (BPN)',
-  'SSB Pasir Putih (BPN)',
-  'ATAGV FA (BPN)'
+  'Family Futsal',
+  'FSC',
+  'Atagv',
+  'AFA',
+  'SSB Pasir Putih',
+  'Bidom'
 ];
 
 function resetAll() {
